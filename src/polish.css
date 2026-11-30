@@ -1,0 +1,83 @@
+/* =====================================================================
+   Polish: streaming UI + smoothness.
+   Import once in App.tsx:  import "./polish.css";
+   Uses the global theme tokens, so it follows the light/dark toggle.
+   ===================================================================== */
+
+/* ---------- Smooth tab switching ---------- */
+@keyframes pane-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.view-pane:not(.hidden) { animation: pane-in 0.22s ease; }
+
+/* ---------- Messages ---------- */
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.message-row { animation: msg-in 0.24s ease both; }
+
+.chat-scroll-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.chat-scroll-wrap .chat-messages { flex: 1; overscroll-behavior: contain; scroll-behavior: auto; }
+
+/* Streaming bubble: soft glow while text arrives */
+.message-bubble.streaming { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 12%, transparent); transition: box-shadow 0.3s, border-color 0.3s; }
+
+/* Blinking caret after the last block of streamed text */
+.message-bubble.streaming .markdown-content > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+/* "Thinking" dots before the first token */
+.typing { display: inline-flex; align-items: center; gap: 5px; padding: 6px 2px; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: typing-bounce 1.2s ease-in-out infinite; }
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* Live tool status ("Searching your PDFs…") */
+.stream-activity {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 4px 11px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  animation: msg-in 0.2s ease;
+}
+
+/* "Jump to latest" floating button */
+.jump-latest {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 4px; padding: 7px 14px; cursor: pointer; border-radius: 999px;
+  font: inherit; font-size: 12px; font-weight: 700; color: #fff; border: 0;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45);
+  animation: msg-in 0.2s ease;
+}
+.jump-latest:hover { filter: brightness(1.1); }
+
+/* Stop button */
+.chat-send.stop { color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); border-color: color-mix(in srgb, var(--red) 40%, transparent); }
+.chat-send.stop:hover:not(:disabled) { border-color: var(--red); box-shadow: 0 0 18px color-mix(in srgb, var(--red) 30%, transparent); }
+
+/* ---------- Global feel ---------- */
+button, .ui-btn, .ui-icon-btn, .ui-filter, .suggestion-card, .cv-item, .lib-doc, .mem-card, .job-card { -webkit-tap-highlight-color: transparent; }
+.ui-btn:active:not(:disabled), .ui-icon-btn:active:not(:disabled), .suggestion-card:active:not(:disabled) { transform: scale(0.97); }
+.ui-btn, .ui-icon-btn { transition: border-color 0.15s, box-shadow 0.15s, background 0.15s, opacity 0.15s, transform 0.1s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .view-pane:not(.hidden), .message-row, .stream-activity, .jump-latest, .typing span,
+  .message-bubble.streaming .markdown-content > :last-child::after { animation: none; }
+  .ui-btn:active:not(:disabled), .ui-icon-btn:active:not(:disabled), .suggestion-card:active:not(:disabled) { transform: none; }
+}
