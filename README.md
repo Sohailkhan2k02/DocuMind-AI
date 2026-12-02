@@ -1,3 +1,9 @@
+
+
+https://github.com/user-attachments/assets/cf797c2b-d99c-4d67-b977-d75195b292fa
+
+
+
 # DocuMind AI
 
 An AI-powered document intelligence platform that lets users interact with PDFs through conversational AI, hybrid retrieval, semantic search, and intelligent study tools.
